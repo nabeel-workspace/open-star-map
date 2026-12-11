@@ -20,7 +20,6 @@ export function StarMapCanvas({ starId, hideUI, zoom }: StarMapCanvasProps) {
     loaded,
     mapState,
     tooltip,
-    setTooltip,
     showModal,
     modalStar,
     modalClosing,
@@ -254,7 +253,7 @@ export function StarMapCanvas({ starId, hideUI, zoom }: StarMapCanvasProps) {
 
       {/* Tooltip (only when not zooming/modal) */}
       {tooltip && !showModal && (
-        <StarTooltip info={tooltip} onClose={() => setTooltip(null)} />
+        <StarTooltip info={tooltip} />
       )}
 
       {/* 3D Star Modal (shown after zoom animation completes) */}

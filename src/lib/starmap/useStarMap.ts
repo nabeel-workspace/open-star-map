@@ -41,6 +41,9 @@ const FOV_MIN = 0.5; // extreme telescope zoom
 const FOV_MAX = 120; // ultra-wide panoramic
 const FOV_DEFAULT = 60; // comfortable default
 
+/** How long the pointer must rest on a star before its info card shows (ms) */
+const HOVER_DELAY = 450;
+
 /** Fixed date for SSR to prevent hydration mismatch */
 const SSR_DATE = new Date("2024-01-01T00:00:00Z");
 
@@ -68,6 +71,7 @@ export function useStarMap(
   const interactionTarget = useRef<{ fov: number; quat: Quat } | null>(null);
   const keysDown = useRef<Set<string>>(new Set());
   const hoveredStarRef = useRef<Star | null>(null);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fadeRaf = useRef<number>(0);
   const isZooming = useRef(false);
   const showModalRef = useRef(false);
@@ -125,6 +129,16 @@ export function useStarMap(
 
   const mapStateRef = useRef<MapState>(mapState);
   mapStateRef.current = mapState;
+
+  const clearHoverTimer = useCallback(() => {
+    if (hoverTimerRef.current !== null) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  }, []);
+
+  // Drop any waiting hover card on unmount
+  useEffect(() => clearHoverTimer, [clearHoverTimer]);
 
   const startInteractionLoop = useCallback(() => {
     if (interactionRaf.current !== 0) return;
@@ -384,6 +398,7 @@ export function useStarMap(
 
     isDragging.current = true;
     hoveredStarRef.current = null;
+    clearHoverTimer();
     setTooltip(null);
     dragStart.current = { x: e.clientX, y: e.clientY };
     // Read from ref to avoid stale closure capturing an outdated quaternion
@@ -394,7 +409,7 @@ export function useStarMap(
       t: performance.now(),
     };
     velocityRef.current = { vx: 0, vy: 0 };
-  }, []);
+  }, [clearHoverTimer]);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
@@ -434,14 +449,20 @@ export function useStarMap(
               setMapState((s) => ({ ...s, hoveredConstellation: conHit }));
             }
 
-            // Show the star info card while the pointer stays on a star.
+            // Show the star info card only after the pointer rests on a star
+            // for HOVER_DELAY, so quick sweeps over the map do not flash it.
             if (hoveredStarRef.current !== hit) {
               hoveredStarRef.current = hit;
-              setTooltip(
-                hit
-                  ? { star: hit, screenX: e.clientX, screenY: e.clientY }
-                  : null,
-              );
+              clearHoverTimer();
+              setTooltip(null);
+
+              if (hit) {
+                const { clientX, clientY } = e;
+                hoverTimerRef.current = setTimeout(() => {
+                  hoverTimerRef.current = null;
+                  setTooltip({ star: hit, screenX: clientX, screenY: clientY });
+                }, HOVER_DELAY);
+              }
             }
           }
         }
@@ -501,10 +522,12 @@ export function useStarMap(
       }
       lastDragPos.current = { x: e.clientX, y: e.clientY, t: now };
     },
-    [canvasRef, startInteractionLoop],
+    [canvasRef, startInteractionLoop, clearHoverTimer],
   );
 
   const handleMouseUp = useCallback(() => {
+    // Leaving the canvas or ending a drag drops the card and any waiting timer
+    clearHoverTimer();
     isDragging.current = false;
     if (canvasRef.current) {
       canvasRef.current.style.cursor = "grab";
@@ -581,7 +604,7 @@ export function useStarMap(
       inertiaRaf.current = requestAnimationFrame(tick);
     };
     inertiaRaf.current = requestAnimationFrame(tick);
-  }, [canvasRef]);
+  }, [canvasRef, clearHoverTimer]);
 
   const focusStar = useCallback((star: Star) => {
     // Cancel any running animations
@@ -958,6 +981,7 @@ export function useStarMap(
     if (e.touches.length === 1) {
       const touch = e.touches[0];
       hoveredStarRef.current = null;
+      clearHoverTimer();
       setTooltip(null);
       cancelAnimationFrame(inertiaRaf.current);
       cancelAnimationFrame(interactionRaf.current);
@@ -980,7 +1004,7 @@ export function useStarMap(
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       lastPinchDist.current = Math.sqrt(dx * dx + dy * dy);
     }
-  }, []);
+  }, [clearHoverTimer]);
 
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {

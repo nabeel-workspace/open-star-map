@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { TooltipInfo } from "@/lib/starmap/types";
 import { formatDec, formatRA } from "@/lib/starmap/astronomy";
 
@@ -10,14 +10,15 @@ function formatNumber(value: number | undefined) {
 
 interface Props {
   info: TooltipInfo;
-  onClose: () => void;
 }
 
-export function StarTooltip({ info, onClose }: Props) {
+export function StarTooltip({ info }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const [placed, setPlaced] = useState(false);
 
-  // Position the tooltip near the click but keep it on-screen
-  useEffect(() => {
+  // Put the card next to the pointer and keep it on-screen before the first
+  // paint, so it never jumps from the corner of the screen.
+  useLayoutEffect(() => {
     if (!ref.current) return;
     const el = ref.current;
     const rect = el.getBoundingClientRect();
@@ -36,6 +37,7 @@ export function StarTooltip({ info, onClose }: Props) {
 
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
+    setPlaced(true);
   }, [info.screenX, info.screenY]);
 
   const { star } = info;
@@ -43,28 +45,14 @@ export function StarTooltip({ info, onClose }: Props) {
   return (
     <div
       ref={ref}
-      className="animate-in fade-in slide-in-from-left-2 fixed z-30 w-56 rounded-xl border border-white/10 bg-black/80 p-4 text-white shadow-2xl backdrop-blur-xl duration-200"
+      // pointer-events-none keeps the pointer on the star under the card
+      className={`pointer-events-none fixed z-30 w-56 rounded-xl border border-white/10 bg-black/80 p-4 text-white shadow-2xl backdrop-blur-xl transition-opacity duration-300 ease-out ${
+        placed ? "opacity-100" : "opacity-0"
+      }`}
       style={{ left: 0, top: 0 }}
     >
-      {/* Close */}
-      <button
-        onClick={onClose}
-        className="absolute top-2 right-2 text-white/30 transition-colors hover:text-white/70"
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-
       {/* Star name */}
-      <h4 className="mb-0.5 pr-5 text-sm font-semibold text-blue-200">
+      <h4 className="mb-0.5 text-sm font-semibold text-blue-200">
         {star.name || `Star #${star.id}`}
       </h4>
       <p className="mb-2.5 text-[10px] tracking-wider text-white/30 uppercase">
@@ -72,7 +60,7 @@ export function StarTooltip({ info, onClose }: Props) {
       </p>
 
       {/* Details */}
-      <div className="mb-3 space-y-1 text-xs">
+      <div className="space-y-1 text-xs">
         <div className="flex justify-between">
           <span className="text-white/70">Magnitude</span>
           <span className="font-mono text-white/80">
