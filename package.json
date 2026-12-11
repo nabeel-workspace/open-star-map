@@ -1,9 +1,9 @@
 {
-  "name": "nox",
+  "name": "open-star-map",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Nox — a standalone, open-source interactive star map.",
+  "description": "Open Star Map — a standalone, open-source interactive star map.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",

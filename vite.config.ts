@@ -17,9 +17,10 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon.png"],
       manifest: {
-        name: "Nox — Star Map",
-        short_name: "Nox",
-        description: "Explore the night sky with an interactive, offline star map.",
+        name: "Open Star Map",
+        short_name: "Star Map",
+        description:
+          "Explore the night sky with an interactive, offline star map.",
         theme_color: "#000000",
         background_color: "#000000",
         display: "standalone",

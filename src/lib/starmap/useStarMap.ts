@@ -1208,10 +1208,17 @@ export function useStarMap(
         .trim();
     const q = normalize(query);
 
+    // Accept "HIP 1234" and "hip1234" so shared links always resolve
+    const hipQuery = q.replace(/^(hip|star)\s*-?\s*/, "");
+    const isHipQuery = hipQuery !== q;
+
     // Sort logic to prioritize exact names, then partial names, then ID matches
     const matches = starsRef.current.filter((s) => {
       const nameMatch = s.name ? normalize(s.name).includes(q) : false;
-      const idMatch = s.id ? s.id.toString().includes(q) : false;
+      const idMatch = s.id
+        ? s.id.toString().includes(q) ||
+          (isHipQuery && s.id.toString() === hipQuery)
+        : false;
       // Allow searching by "ORDER-0036" or "STAR-0036" or just "0036"
       const qNum = q.replace(/[^0-9]/g, "");
       const refMatch = s.referenceId
@@ -1228,6 +1235,14 @@ export function useStarMap(
     // Score and sort for best matches first
     return matches
       .sort((a, b) => {
+        // 0. Exact HIP number match (used by shared links)
+        if (isHipQuery) {
+          const aId = a.id.toString() === hipQuery;
+          const bId = b.id.toString() === hipQuery;
+          if (aId && !bId) return -1;
+          if (bId && !aId) return 1;
+        }
+
         // 1. Exact name match
         const aName = a.name ? normalize(a.name) : "";
         const bName = b.name ? normalize(b.name) : "";

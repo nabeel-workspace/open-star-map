@@ -363,6 +363,44 @@ export function Star3DModal({
 
   const conName = star.conName || star.con;
 
+  // Share link that opens this star on load. Named stars use the name, other
+  // stars use the Hipparcos number.
+  const shareUrl = `${window.location.origin}${window.location.pathname}?star-id=${encodeURIComponent(
+    star.name || `HIP ${star.id}`,
+  )}`;
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = useCallback(async () => {
+    const title = star.name ? `${star.name} — Open Star Map` : "Open Star Map";
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url: shareUrl });
+        return;
+      } catch {
+        // The user cancelled or sharing is not allowed: fall back to copy.
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      // Older browsers and insecure origins have no Clipboard API.
+      const el = document.createElement("textarea");
+      el.value = shareUrl;
+      el.setAttribute("readonly", "");
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+    }
+
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, [shareUrl, star.name]);
+
   // Star temperature description from B-V
   const getTemperatureClass = (bv: number) => {
     if (bv < -0.1)
@@ -472,6 +510,26 @@ export function Star3DModal({
               <h3 className="text-[14px] font-semibold tracking-[0.216px] text-[#f5f5f7]">
                 Star Details
               </h3>
+              <button
+                onClick={handleShare}
+                className="mr-8 flex cursor-pointer items-center gap-1.5 rounded-full border border-[#86868b]/50 px-3 py-1 text-[12px] font-medium text-[#f5f5f7] transition-colors hover:border-[#f5f5f7]/50 hover:bg-white/5"
+                title="Copy a link to this star"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M4 12v7a2 2 0 0 0 2 2h7" />
+                  <path d="M16 6h4a2 2 0 0 1 2 2v4" />
+                  <path d="M21 3l-9 9" />
+                  <path d="M15 3h6v6" />
+                </svg>
+                {copied ? "Link copied" : "Share"}
+              </button>
             </div>
 
             {/* Spectral Classification */}
@@ -514,36 +572,7 @@ export function Star3DModal({
               <StatItem label="Declination" value={formatDec(star.dec)} />
             </div>
 
-            {/* Register Button */}
-            {star.referenceId && (
-              <button
-                onClick={() => {
-                  window.open(
-                    `http://localhost:3000/star/${star.referenceId}`,
-                    "_blank",
-                  );
-                }}
-                className="group relative mt-6 flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl py-3.5 text-sm font-semibold text-white transition-all"
-                style={{
-                  background: `linear-gradient(135deg, ${hexColor}CC, ${hexColor}66)`,
-                  boxShadow: `0 4px 24px ${hexColor}30`,
-                  animation: "star3d-info-in 0.5s ease-out 0.5s both",
-                }}
-              >
-                <div className="absolute inset-0 translate-x-[-200%] bg-linear-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-[200%]" />
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-                View Star Page
-              </button>
-            )}
+
           </div>
         </div>
       )}
