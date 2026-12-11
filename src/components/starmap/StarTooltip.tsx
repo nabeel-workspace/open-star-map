@@ -2,6 +2,12 @@ import { useEffect, useRef } from "react";
 import type { TooltipInfo } from "@/lib/starmap/types";
 import { formatDec, formatRA } from "@/lib/starmap/astronomy";
 
+/** Two decimals without a negative zero, e.g. -0.001 shows as 0.00 */
+function formatNumber(value: number | undefined) {
+  const n = Number(value ?? 0);
+  return (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
+}
+
 interface Props {
   info: TooltipInfo;
   onClose: () => void;
@@ -84,7 +90,7 @@ export function StarTooltip({ info, onClose }: Props) {
         <div className="flex justify-between">
           <span className="text-white/70">Color Index</span>
           <span className="font-mono text-white/80">
-            {Number(star.bv ?? 0).toFixed(2)}
+            {formatNumber(star.bv)}
           </span>
         </div>
       </div>

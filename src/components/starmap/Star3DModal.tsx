@@ -10,6 +10,12 @@ interface Props {
   zoom?: number;
 }
 
+/** Two decimals without a negative zero, e.g. -0.001 shows as 0.00 */
+function formatColorIndex(value: number | undefined) {
+  const n = Number(value ?? 0);
+  return (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
+}
+
 /** Parse hex color to {r,g,b} 0-255 */
 function hexToRgb(hex: string) {
   const m = hex.replace("#", "");
@@ -427,7 +433,7 @@ export function Star3DModal({
     <div
       ref={overlayRef}
       onClick={handleBackdropClick}
-      className="pointer-events-auto fixed inset-0 z-50 flex"
+      className="pointer-events-auto fixed inset-0 z-[300] flex"
       style={{
         animation: isClosing
           ? "star3d-overlay-out 0.4s ease-in both"
@@ -565,7 +571,7 @@ export function Star3DModal({
               />
               <StatItem
                 label="Color Index"
-                value={Number(star.bv ?? 0).toFixed(2)}
+                value={formatColorIndex(star.bv)}
                 accent={hexColor}
               />
               <StatItem label="Right Ascension" value={formatRA(star.ra)} />

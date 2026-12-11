@@ -139,7 +139,7 @@ export function StarMapCanvas({ starId, hideUI, zoom }: StarMapCanvasProps) {
         </div>
       )}
 
-      {!hideUI && (
+      {!hideUI && !showModal && (
         <div className="pointer-events-none absolute inset-0 z-100">
           {/* Top Bar (Search + Controls) */}
           <div className="absolute top-4 right-4 left-4 flex items-start gap-3">
@@ -237,7 +237,7 @@ export function StarMapCanvas({ starId, hideUI, zoom }: StarMapCanvasProps) {
         onTouchEnd={handleTouchEnd}
       />
 
-      {!hideUI && (
+      {!hideUI && !showModal && (
         <div className="absolute right-0 bottom-0 flex w-full flex-col gap-1 border-t border-[#424245]/50 bg-[rgba(0,0,0,0.4)] p-1 pt-2 text-[10px] text-[#6e6e73] backdrop-blur-sm md:w-auto md:flex-row md:gap-4 md:p-2">
           <div>
             Lat {mapState.latitude.toFixed(1)}° · Lon{" "}

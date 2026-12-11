@@ -10,6 +10,7 @@ browser with no backend, no account and no tracking.
 - **5,044 stars** down to magnitude 6, colored by B-V index
 - **88 constellations** with lines, labels and a filter
 - **Search** by name, designation or HIP number
+- **Hover a star** to see a quick info card, click it for the full star view
 - **Share links**: the share button on a star copies a link that opens that star
 - **Cinematic zoom** into a star and a canvas 3D star view
 - **Location and time aware** sky, with a geolocation button

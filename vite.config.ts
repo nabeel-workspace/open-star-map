@@ -16,6 +16,11 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon.png"],
+      workbox: {
+        // Cache the star data as well, so the map also works offline.
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,json,webmanifest}"],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+      },
       manifest: {
         name: "Open Star Map",
         short_name: "Star Map",

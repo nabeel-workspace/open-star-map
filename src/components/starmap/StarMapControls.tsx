@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import type { MapState, Constellations } from "@/lib/starmap/types";
 
 // Full constellation name lookup
@@ -61,6 +61,13 @@ export function StarMapControls({
   const [collapsed, setCollapsed] = useState(true);
   const [latStr, setLatStr] = useState(mapState.latitude.toFixed(2));
   const [lonStr, setLonStr] = useState(mapState.longitude.toFixed(2));
+
+  // Keep the inputs in sync when the location changes from another source,
+  // for example the "Use My Location" button.
+  useEffect(() => {
+    setLatStr(mapState.latitude.toFixed(2));
+    setLonStr(mapState.longitude.toFixed(2));
+  }, [mapState.latitude, mapState.longitude]);
 
   const dateStr = new Date(
     mapState.date.getTime() - mapState.date.getTimezoneOffset() * 60000,

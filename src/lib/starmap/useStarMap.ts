@@ -67,6 +67,7 @@ export function useStarMap(
   const interactionRaf = useRef<number>(0);
   const interactionTarget = useRef<{ fov: number; quat: Quat } | null>(null);
   const keysDown = useRef<Set<string>>(new Set());
+  const hoveredStarRef = useRef<Star | null>(null);
   const fadeRaf = useRef<number>(0);
   const isZooming = useRef(false);
   const showModalRef = useRef(false);
@@ -382,6 +383,8 @@ export function useStarMap(
     interactionTarget.current = null;
 
     isDragging.current = true;
+    hoveredStarRef.current = null;
+    setTooltip(null);
     dragStart.current = { x: e.clientX, y: e.clientY };
     // Read from ref to avoid stale closure capturing an outdated quaternion
     dragStartQuat.current = mapStateRef.current.cameraQuat;
@@ -429,6 +432,16 @@ export function useStarMap(
 
             if (mapStateRef.current.hoveredConstellation !== conHit) {
               setMapState((s) => ({ ...s, hoveredConstellation: conHit }));
+            }
+
+            // Show the star info card while the pointer stays on a star.
+            if (hoveredStarRef.current !== hit) {
+              hoveredStarRef.current = hit;
+              setTooltip(
+                hit
+                  ? { star: hit, screenX: e.clientX, screenY: e.clientY }
+                  : null,
+              );
             }
           }
         }
@@ -944,6 +957,8 @@ export function useStarMap(
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     if (e.touches.length === 1) {
       const touch = e.touches[0];
+      hoveredStarRef.current = null;
+      setTooltip(null);
       cancelAnimationFrame(inertiaRaf.current);
       cancelAnimationFrame(interactionRaf.current);
       interactionRaf.current = 0;
